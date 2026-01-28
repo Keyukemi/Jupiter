@@ -38,7 +38,6 @@ Instead of just reading docs, I built something.
 | Database | Redis |
 | Container Runtime | Podman |
 | Orchestration | Kubernetes (Minikube / Kind) |
-| Config Management | Kustomize |
 
 ---
 
@@ -103,6 +102,3 @@ Jupiter/
 
 ---
 
-## License
-
-MIT
