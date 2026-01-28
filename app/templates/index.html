@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jupiter Hit Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            color: #eeabc4;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .counter-box {
+            background: linear-gradient(135deg, #861388, #e15a97);
+            padding: 2rem 4rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        .counter-label {
+            color: #eeabc4;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .counter-value {
+            color: white;
+            font-size: 5rem;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .hint {
+            color: #c799a6;
+            margin-top: 2rem;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .hint span {
+            color: #e15a97;
+            font-weight: bold;
+        }
+
+        /* Jupiter balls */
+        .jupiter-ball {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .jupiter-ball::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 100%
+            );
+        }
+
+        /* Jupiter stripes effect */
+        .jupiter-ball::after {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 5%;
+            width: 90%;
+            height: 10%;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            box-shadow: 
+                0 8px 0 rgba(255, 255, 255, 0.1),
+                0 20px 0 rgba(255, 255, 255, 0.08),
+                0 32px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .ball-count-display {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            color: #c799a6;
+            font-size: 0.9rem;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body data-hits="{{ hits }}">
+    <div class="container">
+        <h1>🪐 Jupiter</h1>
+        <div class="counter-box">
+            <div class="counter-label">Times Visited</div>
+            <div class="counter-value">{{ hits }}</div>
+        </div>
+        <p class="hint">Refresh to add a <span>bouncing Jupiter</span> to the cosmos!</p>
+    </div>
+
+    <div class="ball-count-display">
+        🪐 × <span id="ball-count">0</span>
+    </div>
+
+    <script>
+        const colors = ['#861388', '#e15a97', '#eeabc4', '#c799a6'];
+        const hits = parseInt(document.body.dataset.hits, 10);
+
+        function createJupiterBall(index) {
+            const ball = document.createElement('div');
+            ball.className = 'jupiter-ball';
+            
+            // Random size between 30 and 80px
+            const size = Math.random() * 50 + 30;
+            ball.style.width = size + 'px';
+            ball.style.height = size + 'px';
+            
+            // Random color from palette
+            const color = colors[index % colors.length];
+            ball.style.background = `radial-gradient(circle at 30% 30%, ${color}, ${darkenColor(color, 40)})`;
+            
+            // Random position
+            ball.style.left = Math.random() * (window.innerWidth - size) + 'px';
+            ball.style.top = Math.random() * (window.innerHeight - size) + 'px';
+            
+            // Random animation duration for variety
+            const duration = Math.random() * 2 + 1.5;
+            const delay = Math.random() * 2;
+            ball.style.animation = `bounce ${duration}s ease-in-out ${delay}s infinite`;
+            
+            // Add shadow for depth
+            ball.style.boxShadow = `
+                inset -${size/4}px -${size/4}px ${size/2}px rgba(0,0,0,0.3),
+                ${size/10}px ${size/10}px ${size/5}px rgba(0,0,0,0.2)
+            `;
+            
+            document.body.appendChild(ball);
+            
+            // Make it float around
+            animateBall(ball, size);
+        }
+
+        function darkenColor(hex, percent) {
+            const num = parseInt(hex.slice(1), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.max((num >> 16) - amt, 0);
+            const G = Math.max((num >> 8 & 0x00FF) - amt, 0);
+            const B = Math.max((num & 0x0000FF) - amt, 0);
+            return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+        }
+
+        function animateBall(ball, size) {
+            let x = parseFloat(ball.style.left);
+            let y = parseFloat(ball.style.top);
+            let vx = (Math.random() - 0.5) * 2;
+            let vy = (Math.random() - 0.5) * 2;
+
+            function move() {
+                x += vx;
+                y += vy;
+
+                // Bounce off walls
+                if (x <= 0 || x >= window.innerWidth - size) {
+                    vx = -vx;
+                    x = Math.max(0, Math.min(x, window.innerWidth - size));
+                }
+                if (y <= 0 || y >= window.innerHeight - size) {
+                    vy = -vy;
+                    y = Math.max(0, Math.min(y, window.innerHeight - size));
+                }
+
+                ball.style.left = x + 'px';
+                ball.style.top = y + 'px';
+
+                requestAnimationFrame(move);
+            }
+            move();
+        }
+
+        // Create balls based on hit count (max 50 for performance)
+        const ballCount = Math.min(hits, 50);
+        for (let i = 0; i < ballCount; i++) {
+            setTimeout(() => createJupiterBall(i), i * 100);
+        }
+
+        document.getElementById('ball-count').textContent = ballCount;
+    </script>
+</body>
+</html>

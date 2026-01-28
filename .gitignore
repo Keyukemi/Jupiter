@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+*.local
+
+# Kubernetes
+*.tar
+cluster-*.yaml
+
+# Database dumps (don't commit backups)
+*.out
+
+# Logs
+*.log
+
+# Personal notes
+NOTES.md
+K8S_EXPERT_ROADMAP.md

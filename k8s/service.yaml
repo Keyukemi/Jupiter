@@ -1,0 +1,26 @@
+# Service for Redis (internal only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis                    # This name becomes a DNS hostname!
+spec:
+  selector:
+    app: redis                   # Route traffic to pods with label "app: redis"
+  ports:
+  - port: 6379
+    targetPort: 6379
+
+---
+# Service for Frontend (exposed externally)
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  type: NodePort                 # Makes it accessible from outside the cluster
+  selector:
+    app: frontend
+  ports:
+  - port: 5000
+    targetPort: 5000
+    nodePort: 30000              # Access via localhost:30000

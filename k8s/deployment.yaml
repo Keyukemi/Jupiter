@@ -1,0 +1,46 @@
+# Deployment for Redis
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1                    # Run 1 copy of Redis
+  selector:
+    matchLabels:
+      app: redis                 # Find pods with label "app: redis"
+  template:                      # Pod template
+    metadata:
+      labels:
+        app: redis               # Label this pod "app: redis"
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        ports:
+        - containerPort: 6379
+
+---
+# Deployment for Flask frontend
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 1                    # Run 1 copy of frontend
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: localhost/jupiter-frontend:latest  # Your image!
+        imagePullPolicy: Never   # Use local image, don't pull from internet
+        ports:
+        - containerPort: 5000
+        env:
+        - name: APP_REDIS_HOST
+          value: redis           # Points to the Redis Service
