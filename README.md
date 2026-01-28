@@ -97,7 +97,7 @@ Jupiter/
 
 ## Screenshots
 
-![Jupiter Hit Counter](assets/screenshot.png)
+![Jupiter Hit Counter](assets/Screenshot.png)
 
 *Refresh the page to add more bouncing planets!*
 
